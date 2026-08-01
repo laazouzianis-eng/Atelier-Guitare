@@ -1,0 +1,894 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Atelier Guitare — Apprendre la guitare classique</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Lora:ital,wght@0,500;0,600;0,700;1,500&family=Work+Sans:wght@400;500;600;700&display=swap');
+
+:root{
+  --paper:#F6EFE2;
+  --paper-card:#FFFDF9;
+  --ink:#2B2018;
+  --ink-soft:#6B5C4C;
+  --line:#E3D5BE;
+  --wine:#8B2F3B;
+  --wine-dark:#6E212B;
+  --gold:#C79A3C;
+  --sage:#4C7A5C;
+  --lilac:#7A6A9C;
+  --teal:#2E7D82;
+  --radius:14px;
+  --shadow: 0 2px 0 var(--line), 0 10px 24px -12px rgba(43,32,24,.18);
+}
+*{box-sizing:border-box;}
+body{
+  margin:0;
+  background:
+    repeating-linear-gradient(180deg, transparent 0 27px, rgba(43,32,24,.05) 27px 28px, transparent 28px 55px, transparent 55px 82px, transparent 82px 109px, transparent 109px 136px);
+  background-color:var(--paper);
+  color:var(--ink);
+  font-family:'Work Sans', sans-serif;
+  -webkit-font-smoothing:antialiased;
+}
+h1,h2,h3,.display{ font-family:'Lora', serif; letter-spacing:-.01em; }
+a{color:var(--wine-dark);}
+
+.app{position:relative; z-index:1; display:flex; min-height:100vh;}
+
+.sidebar{
+  width:270px; flex-shrink:0;
+  background:#2B2018;
+  color:#F1E8D8;
+  padding:26px 18px 18px;
+  position:sticky; top:0; height:100vh; overflow-y:auto;
+}
+.brand{display:flex; align-items:center; gap:10px; margin-bottom:6px;}
+.brand-mark{
+  width:34px;height:34px;border-radius:50%;
+  background:var(--gold);
+  display:flex;align-items:center;justify-content:center;
+  font-family:'Lora',serif; font-weight:700; color:#2B2018; font-size:17px;
+}
+.brand-name{font-family:'Lora',serif; font-size:19px; font-weight:600;}
+.brand-sub{font-size:11.5px; color:#B7A88F; margin:2px 0 20px; letter-spacing:.02em;}
+
+.fretboard{margin:18px 0 22px; padding-left:2px;}
+.fret-track{position:relative; padding-left:22px; border-left:3px solid #4A3D2C;}
+.fret{position:relative; padding:9px 0 9px 16px; cursor:pointer; border-radius:8px; margin-left:-1px;}
+.fret:hover{background:rgba(255,255,255,.05);}
+.fret.active{background:rgba(139,47,59,.28);}
+.fret::before{
+  content:attr(data-n);
+  position:absolute; left:-31px; top:8px;
+  width:20px;height:20px;border-radius:50%;
+  background:#4A3D2C; color:#C9BBA3;
+  font-size:11px; font-weight:600;
+  display:flex;align-items:center;justify-content:center;
+}
+.fret.done::before{background:var(--sage); color:#0c1f14;}
+.fret.active::before{background:var(--wine); color:#fff;}
+.fret-title{font-size:13.5px; font-weight:500; color:#E9DFC9;}
+.fret-week{font-size:10.5px; color:#9C8D74; letter-spacing:.04em; text-transform:uppercase; margin-bottom:1px;}
+.fret.done .fret-title::after{content:" ✓"; color:var(--sage);}
+
+.side-foot{border-top:1px solid #4A3D2C; margin-top:10px; padding-top:14px;}
+.side-tab{
+  display:block; width:100%; text-align:left; background:none; border:none;
+  color:#C9BBA3; font-family:'Work Sans',sans-serif; font-size:13px; font-weight:500;
+  padding:9px 10px; border-radius:8px; cursor:pointer; margin-bottom:2px;
+}
+.side-tab:hover{background:rgba(255,255,255,.06);}
+.side-tab.active{background:var(--wine); color:#fff;}
+
+.main{flex:1; padding:30px 40px 80px; min-width:0;}
+.topbar{
+  display:flex; align-items:center; justify-content:space-between; gap:20px;
+  background:var(--paper-card); border:1px solid var(--line); border-radius:var(--radius);
+  padding:16px 22px; box-shadow:var(--shadow); margin-bottom:26px; flex-wrap:wrap;
+}
+.progress-wrap{flex:1; min-width:220px;}
+.progress-label{font-size:12px; color:var(--ink-soft); margin-bottom:6px; display:flex; justify-content:space-between;}
+.progress-bar{height:10px; border-radius:6px; background:#EDE3CE; overflow:hidden; border:1px solid var(--line);}
+.progress-fill{height:100%; background:linear-gradient(90deg, var(--wine), var(--gold)); border-radius:6px; transition:width .4s ease;}
+.badges-row{display:flex; gap:8px;}
+.badge-stamp{
+  width:38px;height:38px;border-radius:50%;
+  background:#EDE3CE; border:2px dashed #D3C2A2;
+  display:flex;align-items:center;justify-content:center; font-size:16px;
+  color:#BDAB8A;
+}
+.badge-stamp.won{
+  background:var(--gold); border:2px solid #A67B1F; color:#2B2018;
+  box-shadow:0 3px 0 rgba(0,0,0,.1);
+}
+
+.card{
+  background:var(--paper-card); border:1px solid var(--line); border-radius:var(--radius);
+  box-shadow:var(--shadow); padding:26px 28px; margin-bottom:20px;
+}
+
+.module-eyebrow{font-size:12px; letter-spacing:.08em; text-transform:uppercase; color:var(--wine-dark); font-weight:600; margin-bottom:6px;}
+.module-title{font-size:26px; margin:0 0 8px;}
+.module-goal{color:var(--ink-soft); font-size:15px; line-height:1.55; max-width:65ch;}
+
+.section-label{
+  display:flex; align-items:center; gap:8px; font-family:'Lora',serif; font-size:16px; font-weight:600;
+  margin:0 0 12px;
+}
+.section-label .dot{width:8px;height:8px;border-radius:50%; background:var(--wine);}
+
+/* Sub-steps */
+.steps-list{display:flex; flex-direction:column; gap:0;}
+.step-item{display:flex; gap:12px; padding:12px 0; border-bottom:1px solid var(--line);}
+.step-item:last-child{border-bottom:none;}
+.step-check{margin-top:3px; width:17px;height:17px; accent-color:var(--sage); cursor:pointer; flex-shrink:0;}
+.step-body b{font-family:'Lora',serif; font-size:14px; display:block; margin-bottom:2px;}
+.step-body span{font-size:13px; color:var(--ink-soft); line-height:1.55;}
+
+/* Solfège card */
+.solfege-card{background:#EEF5F5; border-color:#C9E0E1;}
+.solfege-card .section-label .dot{background:var(--teal);}
+.solfege-badge{
+  display:inline-block; font-size:10.5px; font-weight:700; padding:3px 9px; border-radius:6px;
+  background:var(--teal); color:#fff; margin-bottom:10px; letter-spacing:.03em; text-transform:uppercase;
+}
+
+.res-list{display:flex; flex-direction:column; gap:10px;}
+.res-item{
+  display:flex; align-items:flex-start; gap:12px;
+  border:1px solid var(--line); border-radius:10px; padding:12px 14px;
+  background:#FBF7EE;
+}
+.res-check{margin-top:3px; width:17px;height:17px; accent-color:var(--sage); cursor:pointer; flex-shrink:0;}
+.res-body a{font-weight:600; text-decoration:none; font-size:14.5px;}
+.res-body a:hover{text-decoration:underline;}
+.res-meta{font-size:12px; color:var(--ink-soft); margin-top:2px;}
+.res-source{font-size:11px; color:var(--wine-dark); font-weight:700; margin-top:2px; letter-spacing:.02em;}
+.tag{
+  display:inline-block; font-size:10.5px; font-weight:600; padding:2px 7px; border-radius:5px;
+  margin-right:6px; letter-spacing:.02em;
+}
+.tag.fr{background:#EDE6F6; color:#5B4A8F;}
+.tag.video{background:#EAF2EC; color:#33684A;}
+.tag.article{background:#FBEDE0; color:#A15A1E;}
+
+.project-box{
+  border:1.5px dashed var(--wine); border-radius:12px; padding:16px 18px; background:#FBF0F1;
+}
+.project-box p{margin:0 0 10px; font-size:14.5px; line-height:1.6;}
+.project-box label{display:flex; gap:9px; align-items:flex-start; font-size:13.5px; font-weight:500; cursor:pointer;}
+
+.quiz-q{margin-bottom:16px;}
+.quiz-q p{font-weight:600; font-size:14.5px; margin:0 0 8px;}
+.quiz-opts label{
+  display:flex; gap:9px; align-items:center; font-size:13.5px; padding:7px 10px;
+  border:1px solid var(--line); border-radius:8px; margin-bottom:6px; cursor:pointer; background:#FBF7EE;
+}
+.quiz-opts input{accent-color:var(--wine);}
+.quiz-feedback{font-size:13px; font-weight:600; margin-top:6px;}
+.quiz-feedback.ok{color:var(--sage);}
+.quiz-feedback.ko{color:var(--wine-dark);}
+
+textarea.journal{
+  width:100%; min-height:90px; border:1px solid var(--line); border-radius:10px; padding:12px;
+  font-family:'Work Sans',sans-serif; font-size:13.5px; resize:vertical; background:#FBF7EE;
+}
+
+.btn{
+  border:none; border-radius:9px; padding:11px 20px; font-family:'Work Sans',sans-serif;
+  font-size:14px; font-weight:600; cursor:pointer; transition:transform .1s ease;
+}
+.btn:active{transform:scale(.97);}
+.btn-primary{background:var(--ink); color:#fff;}
+.btn-primary:hover{background:#1c140e;}
+.btn-primary:disabled{background:#CBBBA0; cursor:not-allowed;}
+.btn-ghost{background:none; border:1px solid var(--line); color:var(--ink);}
+
+.done-banner{
+  display:flex; align-items:center; gap:10px; background:#EAF2EC; border:1px solid #C4DFCC;
+  color:#2E5A3D; padding:10px 16px; border-radius:10px; font-weight:600; font-size:13.5px; margin-top:14px;
+}
+
+.footer-actions{display:flex; justify-content:space-between; align-items:center; margin-top:18px; flex-wrap:wrap; gap:10px;}
+
+.cp-item{display:flex; gap:14px; padding:14px 0; border-bottom:1px solid var(--line);}
+.cp-item:last-child{border-bottom:none;}
+.cp-num{
+  width:30px;height:30px;border-radius:50%; background:var(--lilac); color:#fff; font-weight:700;
+  display:flex;align-items:center;justify-content:center; flex-shrink:0; font-size:13px;
+}
+.cp-body h4{margin:0 0 4px; font-size:15px; font-family:'Lora',serif;}
+.cp-body p{margin:0 0 8px; font-size:13.5px; color:var(--ink-soft); line-height:1.55;}
+.cp-body label{font-size:13px; font-weight:600; display:flex; gap:8px; align-items:center; cursor:pointer;}
+
+.preamble-card{background:#FFFBF2;}
+.map-table{border:1px solid var(--line); border-radius:12px; overflow:hidden;}
+.map-row{
+  display:grid; grid-template-columns:1.3fr 1.1fr 1.3fr 1.3fr; gap:14px;
+  padding:14px 16px; border-bottom:1px solid var(--line); font-size:13px; line-height:1.5; color:var(--ink-soft);
+  background:#fff;
+}
+.map-row:last-child{border-bottom:none;}
+.map-row:nth-child(even){background:#FBF7EE;}
+.map-head{
+  background:var(--ink) !important; color:#F1E8D8; font-weight:600; font-size:11.5px;
+  text-transform:uppercase; letter-spacing:.04em; padding:10px 16px;
+}
+.map-step{color:var(--ink); font-weight:500; display:flex; gap:8px;}
+.map-n{
+  flex-shrink:0; width:20px; height:20px; border-radius:50%; background:var(--wine); color:#fff;
+  font-size:10.5px; font-weight:700; display:flex; align-items:center; justify-content:center; margin-top:1px;
+}
+.map-module{ color:var(--wine-dark); font-weight:700; cursor:pointer; align-self:start; }
+.map-module:hover{text-decoration:underline;}
+@media (max-width:900px){
+  .map-row{grid-template-columns:1fr; gap:4px;}
+  .map-head{display:none;}
+}
+
+.journey{display:flex; flex-direction:column; gap:0; margin-top:8px;}
+.journey-step{display:flex; gap:14px; padding:12px 0; border-left:2px solid var(--line); margin-left:13px; padding-left:22px; position:relative;}
+.journey-step:last-child{border-left:2px solid transparent;}
+.journey-step::before{
+  content:attr(data-n); position:absolute; left:-13px; top:10px; width:24px; height:24px; border-radius:50%;
+  background:var(--wine); color:#fff; font-size:11px; font-weight:700; display:flex; align-items:center; justify-content:center;
+}
+.journey-step b{font-family:'Lora',serif; font-size:14.5px; display:block; margin-bottom:2px;}
+.journey-step span{font-size:13px; color:var(--ink-soft); line-height:1.55;}
+
+.hero-title{font-size:34px; margin:0 0 10px; line-height:1.1;}
+.hero-sub{color:var(--ink-soft); font-size:15.5px; max-width:62ch; line-height:1.6; margin-bottom:0;}
+.stat-grid{display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:14px; margin-top:22px;}
+.stat{border:1px solid var(--line); border-radius:12px; padding:16px; background:#FBF7EE;}
+.stat b{font-family:'Lora',serif; font-size:24px; display:block;}
+.stat span{font-size:12px; color:var(--ink-soft);}
+
+@media (max-width:880px){
+  .app{flex-direction:column;}
+  .sidebar{position:relative; width:100%; height:auto;}
+  .main{padding:22px 16px 60px;}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <aside class="sidebar">
+    <div class="brand">
+      <div class="brand-mark">♪</div>
+      <div class="brand-name">Atelier&nbsp;Guitare</div>
+    </div>
+    <div class="brand-sub">Guitare classique · 6 mois</div>
+
+    <div class="fretboard">
+      <div class="fret-track" id="fretTrack"></div>
+    </div>
+
+    <div class="side-foot">
+      <button class="side-tab" data-tab="home">🏠 Vue d'ensemble</button>
+      <button class="side-tab" data-tab="ecoute">🎧 Écoute active</button>
+      <button class="side-tab" data-tab="checkpoints">🧭 Points de contrôle</button>
+    </div>
+  </aside>
+
+  <main class="main">
+    <div class="topbar">
+      <div class="progress-wrap">
+        <div class="progress-label"><span>Progression globale</span><span id="progressText">0/7 modules</span></div>
+        <div class="progress-bar"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+      </div>
+      <div class="badges-row" id="badgesRow"></div>
+    </div>
+    <div id="view"></div>
+  </main>
+</div>
+
+<script>
+/* ============ SOURCES (pour référence, variées par module) ============ */
+// Guitorama, Guitare-Facile.com, MrGalagomusic, AcadeZik, Musiclic, HGuitare, MyGuitare
+
+const MODULES = [
+{
+  id:"m0", week:"Avant de commencer (2-3 jours)", title:"Découvrir l'instrument et se fixer un cap",
+  goal:"Avant de jouer la moindre note : apprendre à tenir la guitare, l'accorder, en prendre soin, et se fixer des objectifs concrets — quelles chansons elle rêve de jouer dans 6 mois.",
+  why:"Une bonne posture dès le départ évite les douleurs et les mauvaises habitudes à corriger plus tard. Et savoir pourquoi on apprend donne un cap qui motive dans les moments plus techniques.",
+  next:"Mois 1 — une fois l'instrument apprivoisé, place aux premiers sons.",
+  badge:"🎸",
+  steps:[
+    {title:"Jour 1 — La bonne position", desc:"Comment s'asseoir, poser la guitare, positionner le dos et les bras en position classique."},
+    {title:"Jour 1-2 — Accordage et entretien", desc:"Accorder les 6 cordes avec un accordeur, comprendre comment nettoyer et ranger l'instrument."},
+    {title:"Jour 2-3 — Liste des chansons-rêves", desc:"Écrire 5 chansons qu'elle aimerait savoir jouer un jour, comme boussole pour les 6 mois."}
+  ],
+  resources:[
+    {title:"Bien tenir sa guitare : les différentes positions", url:"https://www.myguitare.com/blog/comment-bien-tenir-sa-guitare", lang:"fr", type:"article", source:"MyGuitare", meta:"La position assise « classique » : comment poser l'instrument, le dos, les appuis."},
+    {title:"Comment bien débuter à la guitare classique", url:"https://www.hguitare.com/communaute/blog/conseils/debuter-guitare-classique", lang:"fr", type:"article", source:"HGuitare", meta:"Posture, repères sur le manche, premières notions pour la guitare classique en particulier."},
+    {title:"Guitorama — GUITARE B-A BA (série débutants absolus)", url:"https://www.youtube.com/channel/UCvzenC40V8pnZrX2WLwnYPg/videos", lang:"fr", type:"video", source:"Guitorama", meta:"Série de leçons vidéo pour partir sur de bonnes bases, exercices simples et efficaces."}
+  ],
+  solfege:{
+    label:"Solfège — juste des repères, sans pression",
+    desc:"Pas d'exercice encore : juste regarder à quoi ressemble une portée et une clé de sol, pour que ce ne soit plus un dessin mystérieux la prochaine fois qu'on la croise.",
+    resource:{title:"Cours de solfège débutant — la portée, les clés, les notes", url:"https://www.youtube.com/watch?v=thMLsdoaURc", lang:"fr", type:"video", source:"AcadeZik", meta:"Vidéo d'introduction très douce : à regarder une fois, sans chercher à tout retenir."}
+  },
+  project:"Écris la liste de 5 chansons qu'elle rêve de savoir jouer un jour. Puis, avec son papa, accorde la guitare ensemble et prends une photo de la bonne position assise, à garder comme référence.",
+  quiz:[
+    {q:"Pourquoi une bonne posture dès le début est-elle importante ?", opts:["Ça n'a pas d'importance au début","Pour éviter les douleurs et les mauvaises habitudes à corriger plus tard","Uniquement pour la photo"], correct:1},
+    {q:"Se fixer des chansons-objectifs avant de commencer sert à…", opts:["Rien de particulier","Se donner un cap et une motivation concrète pour les moments plus techniques","Choisir sa guitare"], correct:1}
+  ]
+},
+{
+  id:"m1", week:"Mois 1", title:"Les toutes premières notes",
+  goal:"Main droite, main gauche, cordes à vide, 3-4 accords simplifiés, premier rythme de base — répartis sur 4 semaines, une brique à la fois.",
+  why:"Ce mois-ci pose les fondations physiques : la mémoire des doigts se construit lentement, il vaut mieux peu de choses bien faites que beaucoup de choses approximatives.",
+  next:"Mois 2 — une fois les accords propres et les changements plus rapides, place à une vraie chanson complète.",
+  badge:"🎵",
+  steps:[
+    {title:"Semaine 1 — Prise en main", desc:"Position des mains, cordes à vide, premières frappes rythmiques simples (à la noire), sans accord encore."},
+    {title:"Semaine 2 — Premier accord : Em", desc:"Position des doigts, jouer chaque corde séparément pour vérifier que rien ne sonne étouffé, puis gratter lentement."},
+    {title:"Semaine 3 — Am et C", desc:"Même méthode que Em, puis premier enchaînement lent Em → Am, sans s'arrêter."},
+    {title:"Semaine 4 — G et enchaînement complet", desc:"Ajout du 4e accord, boucle Em → Am → C → G en rythme stable, un accord par mesure."}
+  ],
+  resources:[
+    {title:"Guitorama — GUITARE B-A BA (accords et premiers rythmes)", url:"https://www.youtube.com/channel/UCvzenC40V8pnZrX2WLwnYPg/videos", lang:"fr", type:"video", source:"Guitorama", meta:"Suite de la série débutant : premiers accords, position des doigts, rythme de base."},
+    {title:"Guitare-Facile.com — pack guitare débutant", url:"https://www.guitare-facile.com/", lang:"fr", type:"article", source:"Guitare-Facile", meta:"Cours structurés débutant, une deuxième pédagogie pour varier les explications."}
+  ],
+  solfege:{
+    label:"Solfège du mois 1 — la portée et les premières notes",
+    desc:"Apprendre à repérer les notes sur la première corde (mi aigu), et les 3 durées de base : ronde, blanche, noire.",
+    resource:{title:"Cours de solfège débutant — la portée, les clés, les notes", url:"https://www.youtube.com/watch?v=thMLsdoaURc", lang:"fr", type:"video", source:"AcadeZik", meta:"À revoir cette fois avec l'intention de vraiment retenir la portée et la clé de sol."}
+  },
+  project:"Filme-toi en train de jouer l'enchaînement Em → Am → C → G, un accord par mesure, en boucle pendant 1 minute sans t'arrêter. Le but n'est pas la vitesse, juste zéro interruption.",
+  quiz:[
+    {q:"Quand on apprend un nouvel accord, la priorité est…", opts:["Jouer vite tout de suite","Un son propre, sans corde étouffée, même lentement","Impressionner rapidement"], correct:1},
+    {q:"Sur une portée en clé de sol, à quoi sert la clé de sol ?", opts:["À décorer la partition","À indiquer où se trouve la note « sol » et donc repérer toutes les autres notes","À indiquer le rythme"], correct:1}
+  ]
+},
+{
+  id:"m2", week:"Mois 2", title:"Ma première vraie chanson",
+  goal:"Enchaînements fluides, motifs de gratté variés, lecture de tablatures, et une vraie chanson pop jouée du début à la fin — construite étape par étape sur le mois.",
+  why:"Après un mois de briques isolées, il est temps de les assembler en quelque chose qu'on peut réellement écouter. Rien ne motive plus qu'une vraie chanson jouée en entier, même imparfaitement.",
+  next:"Mois 3 — une fois une chanson en poche, on enrichit la technique (barré, gammes) pour aller plus loin.",
+  badge:"🎤",
+  steps:[
+    {title:"Semaine 1 — Choisir et écouter", desc:"Choisir une chanson pop simple (2-3 accords) dans la liste de rêves, l'écouter plusieurs fois en repérant les accords qui reviennent."},
+    {title:"Semaine 2 — Le couplet", desc:"Apprendre les accords du couplet, les synchroniser lentement avec les paroles."},
+    {title:"Semaine 3 — Le refrain", desc:"Apprendre le refrain et adapter un motif de gratté qui colle à l'ambiance de la chanson."},
+    {title:"Semaine 4 — Assemblage complet", desc:"Jouer couplet + refrain enchaînés, sans s'arrêter, devant quelqu'un de la famille."}
+  ],
+  resources:[
+    {title:"MrGalagomusic — tutos de chansons pour débutants", url:"https://www.youtube.com/user/MrGalagomusic", lang:"fr", type:"video", source:"MrGalagomusic", meta:"Grande chaîne française, pédagogie ludique, énorme catalogue de chansons pop expliquées pas à pas."},
+    {title:"Guitare-Facile — jouer un morceau (playlist chansons)", url:"https://www.youtube.com/playlist?list=PLDCAA0C2077A3F052", lang:"fr", type:"video", source:"Guitare-Facile", meta:"Playlist dédiée à jouer de vrais morceaux, en complément du pack guitare débutant."}
+  ],
+  solfege:{
+    label:"Solfège du mois 2 — lire un rythme simple",
+    desc:"Reconnaître le rythme d'une mesure à 4 temps, s'entraîner à taper le rythme d'une ligne de partition simple avant de la jouer.",
+    resource:{title:"Apprendre le solfège de A à Z (playlist)", url:"https://www.youtube.com/playlist?list=PLlvpBSx7C9g0d1mlu7S2JPkAQWgFwL38k", lang:"fr", type:"video", source:"Playlist solfège", meta:"Suivre les premières vidéos de la playlist consacrées au rythme, dans l'ordre."}
+  },
+  project:"Apprends la chanson choisie du début à la fin, et joue-la pour quelqu'un de la famille — même juste le premier couplet et le refrain.",
+  quiz:[
+    {q:"Un motif de gratté (strumming pattern) sert à…", opts:["Remplacer les accords","Donner le rythme et la dynamique à la chanson","Accorder la guitare"], correct:1},
+    {q:"Jouer une chanson en entier, même imparfaitement, est utile car…", opts:["Ça ne sert à rien avant d'être parfaite","Ça motive et entraîne à enchaîner les difficultés sans s'arrêter","Il vaut mieux ne jouer que des exercices"], correct:1}
+  ]
+},
+{
+  id:"m3", week:"Mois 3", title:"Élargir la technique",
+  goal:"Premier accord barré partiel, gammes majeures simples, et de quoi transposer une chanson facile — introduits progressivement sur 4 semaines.",
+  why:"Avec une chanson déjà en poche, la motivation est là pour affronter une difficulté plus exigeante : le barré. Comprendre les gammes donne aussi une vraie autonomie.",
+  next:"Mois 4 — la main droite prend le relais avec les premiers arpèges (fingerpicking).",
+  badge:"🎼",
+  steps:[
+    {title:"Semaine 1 — Préparer le barré", desc:"Exercices de pression du doigt sans jouer d'accord complet, pour habituer les muscles de la main."},
+    {title:"Semaine 2 — Premier accord barré simple", desc:"Intégrer l'accord barré dans un petit exercice répété lentement, sans chercher la vitesse."},
+    {title:"Semaine 3 — Gamme majeure simple", desc:"Jouer la gamme de do majeur sur une corde, en lien avec les tons/demi-tons vus en solfège."},
+    {title:"Semaine 4 — Transposer", desc:"Reprendre la chanson du mois 2 et la rejouer dans une tonalité différente."}
+  ],
+  resources:[
+    {title:"Guitare-Facile — théorie et gammes de base", url:"https://www.guitare-facile.com/", lang:"fr", type:"article", source:"Guitare-Facile", meta:"Notions de gammes, tons et demi-tons expliquées simplement."},
+    {title:"Guitorama — exercices techniques (barré)", url:"https://www.youtube.com/channel/UCvzenC40V8pnZrX2WLwnYPg/videos", lang:"fr", type:"video", source:"Guitorama", meta:"Exercices progressifs pour introduire le barré sans forcer sur la main gauche."}
+  ],
+  solfege:{
+    label:"Solfège du mois 3 — tons, demi-tons et gamme majeure",
+    desc:"Comprendre ce qu'est un ton et un demi-ton, et comment ils forment une gamme majeure — le lien direct avec la transposition de la semaine 4.",
+    resource:{title:"Apprendre le solfège de A à Z (playlist, suite)", url:"https://www.youtube.com/playlist?list=PLlvpBSx7C9g0d1mlu7S2JPkAQWgFwL38k", lang:"fr", type:"video", source:"Playlist solfège", meta:"Continuer la playlist sur les vidéos consacrées aux gammes et aux intervalles."}
+  },
+  project:"Reprends la chanson du mois 2 et essaie de la jouer dans une tonalité différente (transposée d'un ou deux tons), en utilisant l'accord barré appris quelque part dans l'enchaînement.",
+  quiz:[
+    {q:"Transposer une chanson signifie…", opts:["La jouer plus vite","La jouer dans une tonalité différente, en gardant la même mélodie","Changer les paroles"], correct:1},
+    {q:"Un accord barré est plus difficile car…", opts:["Il n'utilise aucun doigt","Un seul doigt doit appuyer sur plusieurs cordes à la fois","Il se joue sans les mains"], correct:1}
+  ]
+},
+{
+  id:"m4", week:"Mois 4", title:"Le jeu en arpèges (fingerpicking)",
+  goal:"Premiers arpèges à la main droite, rythmes pointés, et une nouvelle chanson à l'accompagnement plus doux — construits pas à pas sur le mois.",
+  why:"Le fingerpicking ouvre une couleur sonore plus douce, très présente en pop actuelle. C'est aussi un excellent exercice d'indépendance des doigts, complémentaire du gratté.",
+  next:"Mois 5 — consolider tout ce qui a été appris, avec plus d'aisance et d'expressivité.",
+  badge:"🤲",
+  steps:[
+    {title:"Semaine 1 — Un doigt par corde", desc:"Exercice lent sur un accord fixe : pouce, index, majeur, annulaire, chacun sa corde, sans changer d'accord."},
+    {title:"Semaine 2 — Arpège sur un enchaînement", desc:"Appliquer le même schéma de doigts sur 2-3 accords enchaînés, toujours lentement."},
+    {title:"Semaine 3 — Nouvelle chanson en arpège", desc:"Choisir une chanson qui se prête au fingerpicking et l'apprendre avec ce jeu."},
+    {title:"Semaine 4 — Comparer", desc:"Rejouer une ancienne chanson en arpège au lieu du gratté habituel, et comparer les deux versions."}
+  ],
+  resources:[
+    {title:"Guitorama — cours et tutos fingerpicking", url:"https://www.youtube.com/channel/UCvzenC40V8pnZrX2WLwnYPg/videos", lang:"fr", type:"video", source:"Guitorama", meta:"Section dédiée aux arpèges, progressive et bien expliquée."},
+    {title:"MrGalagomusic — chansons en fingerpicking", url:"https://www.youtube.com/user/MrGalagomusic", lang:"fr", type:"video", source:"MrGalagomusic", meta:"Catalogue varié pour trouver une chanson pop adaptée au fingerpicking, niveau débutant."}
+  ],
+  solfege:{
+    label:"Solfège du mois 4 — rythmes pointés et silences",
+    desc:"Reconnaître une note pointée et un silence (soupir) sur une partition, pour lire des rythmes un peu plus riches que ceux du mois 2.",
+    resource:{title:"Solfège : rythme et théorie musicale", url:"https://www.musiclic.com/solfege", lang:"fr", type:"article", source:"Musiclic", meta:"Ressource écrite structurée, complémentaire des vidéos, pour revoir les notions de rythme à son rythme."}
+  },
+  project:"Apprends un arpège simple sur 4 temps et applique-le sur une nouvelle chanson ou une ancienne. Compare avec la version grattée : laquelle préfère-t-elle jouer ?",
+  quiz:[
+    {q:"Le fingerpicking se distingue du gratté (strumming) car…", opts:["On joue les cordes une par une avec les doigts, pas toutes en même temps","On utilise un médiator obligatoirement","On ne joue plus d'accords"], correct:0},
+    {q:"Le fingerpicking entraîne surtout…", opts:["La lecture de solfège","L'indépendance des doigts de la main droite","La mémoire des paroles"], correct:1}
+  ]
+},
+{
+  id:"m5", week:"Mois 5", title:"Consolider et gagner en aisance",
+  goal:"Barré complet, plus de nuances, un petit répertoire stable de 4-5 chansons, et une lecture plus fluide — mois de consolidation, pas de nouveauté à tout prix.",
+  why:"Après avoir touché beaucoup de techniques différentes, ce mois sert à consolider : rejouer, affiner, gagner en confiance plutôt qu'apprendre encore plus. C'est ce qui transforme des acquis fragiles en compétences solides.",
+  next:"Mois 6 — le projet final : jouer devant un public, même petit.",
+  badge:"💪",
+  steps:[
+    {title:"Semaine 1 — Reprise chanson par chanson", desc:"Rejouer chaque chanson du répertoire une par une, sans en apprendre de nouvelle."},
+    {title:"Semaine 2 — Travailler l'expressivité", desc:"Varier le volume et l'intensité sur 1-2 chansons pour leur donner plus de relief."},
+    {title:"Semaine 3 — Barré et rapidité", desc:"Exercices de changement d'accords plus rapides, en particulier avec l'accord barré."},
+    {title:"Semaine 4 — Bilan du répertoire", desc:"Choisir les 2-3 chansons les plus solides, celles qui seront jouées au mois 6."}
+  ],
+  resources:[
+    {title:"Guitorama — répertoire de chansons variées", url:"https://www.youtube.com/channel/UCvzenC40V8pnZrX2WLwnYPg/videos", lang:"fr", type:"video", source:"Guitorama", meta:"De quoi élargir ou revoir le répertoire avec des styles variés."},
+    {title:"MrGalagomusic — exercices de technique", url:"https://www.youtube.com/user/MrGalagomusic", lang:"fr", type:"video", source:"MrGalagomusic", meta:"Une autre pédagogie pour retravailler la précision et la rapidité des changements d'accords."}
+  ],
+  solfege:{
+    label:"Solfège du mois 5 — consolidation de la lecture",
+    desc:"Relire les notions vues depuis le mois 1 (notes, rythmes, gammes) et les rassembler sur une petite partition simple.",
+    resource:{title:"Solfège : rythme et théorie musicale", url:"https://www.musiclic.com/solfege", lang:"fr", type:"article", source:"Musiclic", meta:"Relecture des fiches déjà vues, pour consolider plutôt que découvrir."}
+  },
+  project:"Reprends les 4-5 chansons apprises depuis le début. Pour chacune, note sur 3 ce qu'elle joue avec aisance et ce qui mérite encore d'être retravaillé.",
+  quiz:[
+    {q:"Un mois consacré à consolider plutôt qu'apprendre du nouveau sert à…", opts:["Perdre du temps","Transformer des acquis fragiles en compétences solides","Se reposer complètement"], correct:1},
+    {q:"L'expressivité (nuances) en musique signifie…", opts:["Jouer toujours à la même intensité","Varier le volume et l'intensité du jeu pour donner du relief à la musique","Jouer plus vite"], correct:1}
+  ]
+},
+{
+  id:"m6", week:"Mois 6", title:"Projet final — jouer devant un public",
+  goal:"Préparer et présenter un mini-concert (2-3 chansons) pour la famille, garder une trace, faire le bilan des 6 mois — les 4 dernières semaines, minutées.",
+  why:"C'est la synthèse de tout le parcours : chaque mois a préparé une brique. Ce mois assemble tout sur un vrai moment, devant un vrai public, aussi petit soit-il.",
+  next:"La suite, c'est l'autonomie : les mêmes réflexes (écoute active, pratique régulière) pourront continuer sans parcours structuré.",
+  badge:"🏆",
+  steps:[
+    {title:"Semaine 1 — Choix définitif", desc:"Choisir les 2-3 chansons du concert parmi le répertoire consolidé au mois 5."},
+    {title:"Semaine 2 — Répétition intensive", desc:"Rejouer les chansons choisies plusieurs fois par jour, jusqu'à ce qu'elles deviennent confortables."},
+    {title:"Semaine 3 — Répétition générale et enregistrement", desc:"Filmer ou enregistrer une répétition complète, dans les conditions du concert final."},
+    {title:"Semaine 4 — Le concert et le bilan", desc:"Jouer devant la famille, puis faire le bilan des 6 mois et choisir les prochaines chansons à apprendre seule."}
+  ],
+  resources:[
+    {title:"Guitorama — pour choisir les prochaines chansons", url:"https://www.youtube.com/channel/UCvzenC40V8pnZrX2WLwnYPg/videos", lang:"fr", type:"video", source:"Guitorama", meta:"De quoi continuer à apprendre de nouvelles chansons en autonomie après le parcours."},
+    {title:"MrGalagomusic — nouvelles chansons pour continuer", url:"https://www.youtube.com/user/MrGalagomusic", lang:"fr", type:"video", source:"MrGalagomusic", meta:"Un catalogue immense pour ne jamais manquer de nouvelles chansons à apprendre ensuite."}
+  ],
+  solfege:{
+    label:"Solfège — bilan des 6 mois",
+    desc:"Pas de nouvelle notion ce mois-ci : relire une petite partition simple du début à la fin sans hésiter, comme preuve du chemin parcouru.",
+    resource:{title:"Solfège : rythme et théorie musicale (relecture)", url:"https://www.musiclic.com/solfege", lang:"fr", type:"article", source:"Musiclic", meta:"À parcourir une dernière fois en survol, pour mesurer le chemin parcouru depuis le mois 0."}
+  },
+  project:"Choisis 2-3 chansons de son répertoire, répète-les jusqu'à l'aisance, et joue-les en petit concert pour la famille — filme ou enregistre ce moment.",
+  quiz:[
+    {q:"Jouer devant un public, même petit, permet surtout de…", opts:["Rien de particulier","Se confronter à la scène et mesurer concrètement les progrès faits","Éviter de se tromper"], correct:1},
+    {q:"Après ce parcours structuré, la meilleure façon de continuer à progresser est…", opts:["Arrêter, le parcours est terminé","Garder les réflexes appris (écoute active, pratique régulière) en autonomie","Recommencer depuis le début"], correct:1}
+  ]
+}
+];
+
+const PROCESS_MAP = [
+  {n:"0", step:"Apprivoiser l'instrument et savoir pourquoi on apprend.", moduleId:"m0", moduleLabel:"Avant de commencer", objective:"Posture, accordage, entretien, liste de chansons-objectifs.", unlocks:"Une base saine et un cap motivant pour les 6 mois."},
+  {n:1, step:"Poser les fondations physiques : premiers accords, premier rythme.", moduleId:"m1", moduleLabel:"Mois 1 — Les toutes premières notes", objective:"Jouer 3-4 accords proprement et lire les premières notes.", unlocks:"La mémoire des doigts commence à se construire."},
+  {n:2, step:"Assembler les briques en une vraie chanson, du début à la fin.", moduleId:"m2", moduleLabel:"Mois 2 — Ma première vraie chanson", objective:"Jouer une chanson pop complète, avec un vrai rythme de gratté.", unlocks:"La motivation d'avoir un résultat concret."},
+  {n:3, step:"Élargir la technique une fois la motivation acquise.", moduleId:"m3", moduleLabel:"Mois 3 — Élargir la technique", objective:"Barré partiel, gammes de base, transposer une chanson.", unlocks:"Plus d'autonomie pour adapter une chanson."},
+  {n:4, step:"Explorer une nouvelle couleur sonore, plus douce.", moduleId:"m4", moduleLabel:"Mois 4 — Le jeu en arpèges", objective:"Premiers arpèges à la main droite.", unlocks:"Une indépendance des doigts qui enrichit tout le jeu futur."},
+  {n:5, step:"Consolider tout ce qui a été appris.", moduleId:"m5", moduleLabel:"Mois 5 — Consolider", objective:"Barré complet, expressivité, répertoire stable.", unlocks:"Des acquis solides — la confiance avant la scène."},
+  {n:6, step:"Assembler toutes les briques sur un vrai moment, devant un public.", moduleId:"m6", moduleLabel:"Mois 6 — Projet final", objective:"Préparer et jouer un mini-concert, garder une trace.", unlocks:"Une preuve concrète des 6 mois de progrès."}
+];
+
+const CHECKPOINTS = [
+  {n:1, title:"Fin du mois 1 — Les premières notes", desc:"Anis écoute l'enchaînement d'accords filmé. On discute de ce qui a été le plus difficile à sentir sous les doigts."},
+  {n:2, title:"Fin du mois 2 — Première chanson", desc:"Petit concert improvisé en famille avec la première chanson complète."},
+  {n:3, title:"Fin du mois 3 — Nouvelle technique", desc:"Anis écoute la version transposée avec le barré."},
+  {n:4, title:"Fin du mois 4 — Arpèges", desc:"Comparaison des deux versions d'une même chanson (gratté vs arpège)."},
+  {n:5, title:"Fin du mois 5 — Bilan de consolidation", desc:"Revue du petit répertoire de 4-5 chansons avant le mois 6."},
+  {n:6, title:"Fin du mois 6 — Bilan des 6 mois", desc:"Le mini-concert final en famille. Bilan complet et choix des prochaines chansons."}
+];
+
+/* ============ STORAGE ============ */
+const STORAGE_KEY = "atelier-guitare-progress-v2";
+let state = { modules:{}, checkpoints:{}, ecoute:[] };
+
+async function loadState(){
+  try{
+    const raw = localStorage.getItem(STORAGE_KEY);
+    if(raw) state = JSON.parse(raw);
+  }catch(e){}
+  MODULES.forEach(m=>{ if(!state.modules[m.id]) state.modules[m.id] = {resDone:{}, stepsDone:{}, solfegeDone:false, quiz:{}, projectDone:false, journal:"", completed:false}; });
+  if(!state.ecoute) state.ecoute = [];
+}
+async function saveState(){
+  try{ localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); }
+  catch(e){ console.error("Sauvegarde impossible", e); }
+}
+
+let currentTab = "home";
+
+function renderSidebar(){
+  const track = document.getElementById("fretTrack");
+  track.innerHTML = MODULES.map((m,i)=>{
+    const st = state.modules[m.id];
+    const done = st.completed;
+    const active = currentTab === m.id;
+    return `<div class="fret ${done?'done':''} ${active?'active':''}" data-n="${i}" onclick="goTo('${m.id}')">
+      <div class="fret-week">${m.week}</div>
+      <div class="fret-title">${m.title}</div>
+    </div>`;
+  }).join("");
+  document.querySelectorAll(".side-tab").forEach(b=>{
+    b.classList.toggle("active", b.dataset.tab === currentTab);
+  });
+}
+
+function renderTopbar(){
+  const total = MODULES.length;
+  const done = MODULES.filter(m=>state.modules[m.id].completed).length;
+  document.getElementById("progressText").textContent = `${done}/${total} modules`;
+  document.getElementById("progressFill").style.width = (done/total*100)+"%";
+  document.getElementById("badgesRow").innerHTML = MODULES.map(m=>{
+    const won = state.modules[m.id].completed;
+    return `<div class="badge-stamp ${won?'won':''}" title="${m.title}">${won ? m.badge : '?'}</div>`;
+  }).join("");
+}
+
+function goTo(tab){ currentTab = tab; render(); window.scrollTo({top:0,behavior:"smooth"}); }
+document.querySelectorAll(".side-tab").forEach(b=> b.addEventListener("click", ()=> goTo(b.dataset.tab)));
+
+function render(){
+  renderSidebar();
+  renderTopbar();
+  const view = document.getElementById("view");
+  if(currentTab === "home") view.innerHTML = renderHome();
+  else if(currentTab === "ecoute") view.innerHTML = renderEcoute();
+  else if(currentTab === "checkpoints") view.innerHTML = renderCheckpoints();
+  else view.innerHTML = renderModule(MODULES.find(m=>m.id===currentTab));
+  attachHandlers();
+}
+
+function renderHome(){
+  const total = MODULES.length;
+  const done = MODULES.filter(m=>state.modules[m.id].completed).length;
+  return `
+  <div class="card">
+    <div class="module-eyebrow">Bienvenue</div>
+    <h1 class="hero-title">Son parcours guitare classique</h1>
+    <p class="hero-sub">6 mois, 7 étapes, un objectif : passer d'une guitare jamais touchée à un petit répertoire de chansons jouées avec plaisir et aisance — le solfège appris en parallèle, mois après mois, pas en bloc séparé.</p>
+    <div class="stat-grid">
+      <div class="stat"><b>${total}</b><span>modules au programme</span></div>
+      <div class="stat"><b>${done}</b><span>modules terminés</span></div>
+      <div class="stat"><b>6</b><span>points de contrôle avec papa</span></div>
+      <div class="stat"><b>4</b><span>sous-étapes par module</span></div>
+    </div>
+  </div>
+
+  <div class="card preamble-card">
+    <div class="module-eyebrow">À lire en premier</div>
+    <h2 style="font-size:22px; margin:0 0 12px;">Comment on apprend un instrument, en vrai</h2>
+    <p style="font-size:14.5px; color:var(--ink-soft); line-height:1.75; max-width:74ch; margin-bottom:10px;">
+      Apprendre un instrument ne se résume jamais à « jouer de plus en plus difficile ». On <strong>pose des bases</strong>
+      physiques solides, on <strong>assemble</strong> vite ces bases en quelque chose de réel pour rester motivée, puis on
+      <strong>élargit</strong> la technique, on <strong>explore</strong> de nouvelles couleurs sonores, on <strong>consolide</strong>,
+      et enfin on <strong>livre</strong> — on joue devant quelqu'un. Chaque module se découpe lui-même en 4 sous-étapes
+      hebdomadaires, visibles dans chaque module : jamais tout entassé d'un coup.
+    </p>
+    <p style="font-size:14.5px; color:var(--ink-soft); line-height:1.75; max-width:74ch; margin-bottom:10px;">
+      Le <strong>solfège</strong> n'est pas un cours à part : chaque module a son propre encart « Solfège du mois »
+      (fond bleu-vert, bien visible), avec une notion précise et une ressource dédiée — de la portée en mois 1 jusqu'à
+      la lecture fluide en mois 5.
+    </p>
+    <p style="font-size:14.5px; color:var(--ink-soft); line-height:1.75; max-width:74ch; margin-bottom:22px;">
+      Une chose ne s'arrête jamais pendant ces 6 mois : l'<strong>écoute active</strong> (onglet dédié dans le menu) —
+      écouter des chansons avec une oreille attentive, pas juste « j'aime / j'aime pas ».
+    </p>
+    <div class="map-table">
+      <div class="map-row map-head"><div>Étape de l'apprentissage</div><div>Module du parcours</div><div>Objectif de ce module</div><div>Ce que ça débloque</div></div>
+      ${PROCESS_MAP.map(p=>`
+        <div class="map-row">
+          <div class="map-step"><span class="map-n">${p.n}</span>${p.step}</div>
+          <div class="map-module" onclick="goTo('${p.moduleId}')">${p.moduleLabel}</div>
+          <div>${p.objective}</div>
+          <div>${p.unlocks}</div>
+        </div>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label"><span class="dot" style="background:var(--lilac)"></span>En un coup d'œil</div>
+    <div class="journey">
+      <div class="journey-step" data-n="0"><div><b>Découvrir</b> <span>Avant de commencer — apprivoiser l'instrument, se fixer des chansons-objectifs.</span></div></div>
+      <div class="journey-step" data-n="1"><div><b>Poser les bases</b> <span>Mois 1 — premiers accords, premier rythme, premières notes lues.</span></div></div>
+      <div class="journey-step" data-n="2"><div><b>Assembler</b> <span>Mois 2 — une vraie chanson jouée du début à la fin.</span></div></div>
+      <div class="journey-step" data-n="3"><div><b>Élargir</b> <span>Mois 3 — barré, gammes, transposition.</span></div></div>
+      <div class="journey-step" data-n="4"><div><b>Explorer</b> <span>Mois 4 — arpèges, nouvelle couleur sonore.</span></div></div>
+      <div class="journey-step" data-n="5"><div><b>Consolider</b> <span>Mois 5 — aisance, expressivité, répertoire stable.</span></div></div>
+      <div class="journey-step" data-n="6"><div><b>Livrer</b> <span>Mois 6 — le mini-concert final, preuve des progrès.</span></div></div>
+    </div>
+  </div>`;
+}
+
+function renderEcoute(){
+  const entries = state.ecoute.slice().reverse();
+  return `
+  <div class="card">
+    <div class="module-eyebrow">Pratique transversale — tous les mois</div>
+    <h1 class="hero-title" style="font-size:26px;">Écoute active</h1>
+    <p class="hero-sub">Le complément indispensable de la pratique : écouter des chansons avec une oreille de musicienne, pas seulement de fan.</p>
+  </div>
+  <div class="card" style="background:#F6F0FA; border-color:#DCD0EC;">
+    <div class="section-label"><span class="dot" style="background:var(--lilac)"></span>La méthode — 4 questions à se poser à chaque écoute</div>
+    <p style="font-size:14.5px; line-height:1.65; margin:0; max-width:68ch;">
+      1. <strong>Le rythme</strong> — la chanson est-elle rapide, lente, dansante, douce ?<br>
+      2. <strong>Les accords</strong> — combien j'en entends, est-ce que ça sonne joyeux ou triste ?<br>
+      3. <strong>Le jeu de guitare</strong> — c'est du gratté ou des arpèges ?<br>
+      4. <strong>Ce que je retiens</strong> — qu'est-ce que j'aimerais réussir à faire pareil un jour ?
+    </p>
+  </div>
+  <div class="card">
+    <div class="section-label"><span class="dot"></span>Nouvelle fiche d'écoute</div>
+    <div style="display:flex; flex-direction:column; gap:10px;">
+      <input id="eChanson" type="text" placeholder="Titre de la chanson écoutée" style="padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:'Work Sans',sans-serif; font-size:13.5px;">
+      <textarea id="eRythme" placeholder="Le rythme : rapide, lent, dansant, doux ?" style="min-height:50px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:'Work Sans',sans-serif; font-size:13.5px;"></textarea>
+      <textarea id="eAccords" placeholder="Les accords entendus : peu / beaucoup, joyeux ou triste ?" style="min-height:50px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:'Work Sans',sans-serif; font-size:13.5px;"></textarea>
+      <textarea id="eJeu" placeholder="Le jeu de guitare : gratté ou arpèges ?" style="min-height:50px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:'Work Sans',sans-serif; font-size:13.5px;"></textarea>
+      <textarea id="eRetenu" placeholder="Ce que je retiens, ce que j'aimerais réussir un jour" style="min-height:50px; padding:10px 12px; border:1px solid var(--line); border-radius:8px; font-family:'Work Sans',sans-serif; font-size:13.5px;"></textarea>
+      <button class="btn btn-primary" id="addEcouteBtn" style="align-self:flex-start;">Ajouter cette fiche</button>
+    </div>
+    <div style="font-size:12.5px; color:var(--ink-soft); margin-top:12px;">Objectif conseillé : 1 à 2 fiches par semaine, tout au long des 6 mois.</div>
+  </div>
+  <div class="card">
+    <div class="section-label"><span class="dot"></span>Fiches enregistrées (${entries.length})</div>
+    ${entries.length===0 ? `<p style="font-size:13.5px; color:var(--ink-soft);">Aucune fiche pour l'instant.</p>` :
+      `<div style="display:flex; flex-direction:column; gap:12px;">
+        ${entries.map(e=>`
+          <div class="res-item" style="align-items:flex-start; flex-direction:column;">
+            <div style="display:flex; justify-content:space-between; width:100%; align-items:center;">
+              <div style="font-weight:700; font-size:14px;">${escapeHtml(e.chanson)}</div>
+              <button class="btn btn-ghost" style="padding:4px 10px; font-size:11.5px;" data-del-ecoute="${e.id}">Supprimer</button>
+            </div>
+            <div class="res-meta" style="margin-top:6px;"><strong>Rythme :</strong> ${escapeHtml(e.rythme)}</div>
+            <div class="res-meta"><strong>Accords :</strong> ${escapeHtml(e.accords)}</div>
+            <div class="res-meta"><strong>Jeu de guitare :</strong> ${escapeHtml(e.jeu)}</div>
+            <div class="res-meta"><strong>Ce que je retiens :</strong> ${escapeHtml(e.retenu)}</div>
+          </div>`).join("")}
+      </div>`}
+  </div>`;
+}
+
+function escapeHtml(s){ return (s||"").replace(/[&<>"']/g, c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c])); }
+
+function renderCheckpoints(){
+  return `
+  <div class="card">
+    <div class="module-eyebrow">Roadmap partagée</div>
+    <h1 class="hero-title" style="font-size:26px;">Points de contrôle avec papa</h1>
+    <p class="hero-sub">6 rendez-vous, un par mois, pour faire le point ensemble sur la progression.</p>
+  </div>
+  <div class="card">
+    ${CHECKPOINTS.map(cp=>{
+      const checked = !!state.checkpoints[cp.n];
+      return `<div class="cp-item">
+        <div class="cp-num">${cp.n}</div>
+        <div class="cp-body">
+          <h4>${cp.title}</h4>
+          <p>${cp.desc}</p>
+          <label><input type="checkbox" data-cp="${cp.n}" ${checked?'checked':''} style="accent-color:var(--lilac); width:16px; height:16px;"> Point de contrôle réalisé</label>
+        </div>
+      </div>`;
+    }).join("")}
+  </div>`;
+}
+
+function renderModule(m){
+  const st = state.modules[m.id];
+  const allResDone = m.resources.every((r,i)=> st.resDone[i]);
+  const solfegeOk = st.solfegeDone;
+  const quizAllCorrect = m.quiz.every((q,i)=> st.quiz[i] === q.correct);
+  const canComplete = allResDone && solfegeOk && st.projectDone && quizAllCorrect;
+
+  return `
+  <div class="card">
+    <div class="module-eyebrow">${m.week} · Badge ${m.badge}</div>
+    <h1 class="module-title">${m.title}</h1>
+    <p class="module-goal">${m.goal}</p>
+  </div>
+
+  <div class="card" style="background:#F6F0FA; border-color:#DCD0EC;">
+    <div class="section-label"><span class="dot" style="background:var(--lilac)"></span>Pourquoi ce module maintenant</div>
+    <p style="font-size:14.5px; line-height:1.65; max-width:68ch; margin:0 0 12px;">${m.why}</p>
+    <div style="display:flex; align-items:flex-start; gap:10px; font-size:13.5px; font-weight:600; color:#4A3B8F; background:#EDE4F7; border-radius:10px; padding:10px 14px; max-width:68ch;">
+      <span style="font-size:16px; line-height:1;">→</span> ${m.next}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label"><span class="dot"></span>Les 4 sous-étapes du mois</div>
+    <div class="steps-list">
+      ${m.steps.map((s,i)=>`
+        <div class="step-item">
+          <input type="checkbox" class="step-check" data-step="${i}" ${st.stepsDone[i]?'checked':''}>
+          <div class="step-body"><b>${s.title}</b><span>${s.desc}</span></div>
+        </div>`).join("")}
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label"><span class="dot"></span>Ressources (technique &amp; répertoire)</div>
+    <div class="res-list">
+      ${m.resources.map((r,i)=>`
+        <div class="res-item">
+          <input type="checkbox" class="res-check" data-res="${i}" ${st.resDone[i]?'checked':''}>
+          <div class="res-body">
+            <span class="tag ${r.lang}">${r.lang.toUpperCase()}</span><span class="tag ${r.type}">${r.type==='video'?'Vidéo':'Article'}</span>
+            <div class="res-source">${r.source}</div>
+            <div><a href="${r.url}" target="_blank" rel="noopener">${r.title}</a></div>
+            <div class="res-meta">${r.meta}</div>
+          </div>
+        </div>`).join("")}
+    </div>
+  </div>
+
+  <div class="card solfege-card">
+    <div class="solfege-badge">Volet Solfège</div>
+    <div class="section-label">${m.solfege.label}</div>
+    <p style="font-size:14px; line-height:1.6; margin:0 0 14px; max-width:66ch;">${m.solfege.desc}</p>
+    <div class="res-item" style="background:#fff;">
+      <input type="checkbox" class="res-check" id="solfegeCheck" ${st.solfegeDone?'checked':''}>
+      <div class="res-body">
+        <span class="tag ${m.solfege.resource.lang}">${m.solfege.resource.lang.toUpperCase()}</span><span class="tag ${m.solfege.resource.type}">${m.solfege.resource.type==='video'?'Vidéo':'Article'}</span>
+        <div class="res-source">${m.solfege.resource.source}</div>
+        <div><a href="${m.solfege.resource.url}" target="_blank" rel="noopener">${m.solfege.resource.title}</a></div>
+        <div class="res-meta">${m.solfege.resource.meta}</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label"><span class="dot"></span>Mini-projet pratique</div>
+    <div class="project-box">
+      <p>${m.project}</p>
+      <label><input type="checkbox" id="projectCheck" ${st.projectDone?'checked':''}> J'ai terminé ce mini-projet</label>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="section-label"><span class="dot"></span>Petit quiz</div>
+    ${m.quiz.map((q,i)=>`
+      <div class="quiz-q">
+        <p>${i+1}. ${q.q}</p>
+        <div class="quiz-opts">
+          ${q.opts.map((opt,oi)=>`
+            <label><input type="radio" name="quiz${i}" value="${oi}" ${st.quiz[i]===oi?'checked':''}> ${opt}</label>
+          `).join("")}
+        </div>
+        <div class="quiz-feedback ${st.quiz[i]===undefined?'':(st.quiz[i]===q.correct?'ok':'ko')}" id="fb${i}">
+          ${st.quiz[i]===undefined?'':(st.quiz[i]===q.correct?'Exact ✓':'Pas tout à fait — réessaie')}
+        </div>
+      </div>`).join("")}
+  </div>
+
+  <div class="card">
+    <div class="section-label"><span class="dot"></span>Journal de bord</div>
+    <textarea class="journal" id="journalBox" placeholder="Ce que j'ai compris, ce qui a été difficile, ce dont je suis fière...">${st.journal||""}</textarea>
+    <div class="footer-actions">
+      <button class="btn btn-ghost" id="saveJournalBtn">Enregistrer mes notes</button>
+      <button class="btn btn-primary" id="completeBtn" ${canComplete? '' : 'disabled'}>
+        ${st.completed ? 'Module validé ✓' : 'Valider ce module'}
+      </button>
+    </div>
+    ${!canComplete && !st.completed ? `<div style="font-size:12.5px; color:var(--ink-soft); margin-top:10px;">Pour valider : coche toutes les ressources (technique + solfège), termine le mini-projet, et réponds correctement au quiz.</div>` : ""}
+    ${st.completed ? `<div class="done-banner">🏅 Bravo ! Badge « ${m.badge} » débloqué pour ce module.</div>` : ""}
+  </div>`;
+}
+
+function attachHandlers(){
+  document.querySelectorAll('[data-cp]').forEach(cb=>{
+    cb.addEventListener("change", async e=>{
+      state.checkpoints[e.target.dataset.cp] = e.target.checked;
+      await saveState();
+    });
+  });
+
+  const addEcouteBtn = document.getElementById("addEcouteBtn");
+  if(addEcouteBtn) addEcouteBtn.addEventListener("click", async ()=>{
+    const chanson = document.getElementById("eChanson").value.trim();
+    const rythme = document.getElementById("eRythme").value.trim();
+    const accords = document.getElementById("eAccords").value.trim();
+    const jeu = document.getElementById("eJeu").value.trim();
+    const retenu = document.getElementById("eRetenu").value.trim();
+    if(!chanson){ document.getElementById("eChanson").focus(); return; }
+    state.ecoute.push({id: Date.now().toString(36), chanson, rythme, accords, jeu, retenu});
+    await saveState();
+    render();
+  });
+  document.querySelectorAll('[data-del-ecoute]').forEach(btn=>{
+    btn.addEventListener("click", async e=>{
+      const id = e.target.dataset.delEcoute;
+      state.ecoute = state.ecoute.filter(v=>v.id!==id);
+      await saveState();
+      render();
+    });
+  });
+
+  const m = MODULES.find(mm=>mm.id===currentTab);
+  if(!m) return;
+  const st = state.modules[m.id];
+
+  document.querySelectorAll('[data-step]').forEach(cb=>{
+    cb.addEventListener("change", async e=>{
+      st.stepsDone[e.target.dataset.step] = e.target.checked;
+      await saveState();
+    });
+  });
+
+  document.querySelectorAll('[data-res]').forEach(cb=>{
+    cb.addEventListener("change", async e=>{
+      st.resDone[e.target.dataset.res] = e.target.checked;
+      await saveState();
+      render();
+    });
+  });
+
+  const solfegeCheck = document.getElementById("solfegeCheck");
+  if(solfegeCheck) solfegeCheck.addEventListener("change", async e=>{
+    st.solfegeDone = e.target.checked;
+    await saveState();
+    render();
+  });
+
+  const projectCheck = document.getElementById("projectCheck");
+  if(projectCheck) projectCheck.addEventListener("change", async e=>{
+    st.projectDone = e.target.checked;
+    await saveState();
+    render();
+  });
+
+  m.quiz.forEach((q,i)=>{
+    document.querySelectorAll(`input[name="quiz${i}"]`).forEach(r=>{
+      r.addEventListener("change", async e=>{
+        st.quiz[i] = parseInt(e.target.value);
+        await saveState();
+        render();
+      });
+    });
+  });
+
+  const journalBox = document.getElementById("journalBox");
+  const saveJournalBtn = document.getElementById("saveJournalBtn");
+  if(saveJournalBtn) saveJournalBtn.addEventListener("click", async ()=>{
+    st.journal = journalBox.value;
+    await saveState();
+    saveJournalBtn.textContent = "Enregistré ✓";
+    setTimeout(()=> saveJournalBtn.textContent = "Enregistrer mes notes", 1400);
+  });
+
+  const completeBtn = document.getElementById("completeBtn");
+  if(completeBtn) completeBtn.addEventListener("click", async ()=>{
+    if(completeBtn.disabled) return;
+    st.completed = true;
+    await saveState();
+    render();
+  });
+}
+
+(async function init(){
+  await loadState();
+  render();
+})();
+</script>
+</body>
+</html>
